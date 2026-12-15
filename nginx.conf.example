@@ -1,0 +1,33 @@
+server {
+    listen 80;
+    listen 443 ssl http2;
+    server_name your-domain.com;
+
+    # 如使用公网域名开启摄像头手势识别，请务必配置 HTTPS 证书
+    # ssl_certificate     /path/to/fullchain.pem;
+    # ssl_certificate_key /path/to/privkey.pem;
+
+    root /var/www/christmas;
+    index index.html;
+
+    # 确保 MediaPipe WASM 返回正确的 MIME 类型
+    include /etc/nginx/mime.types;
+    types {
+        application/wasm wasm;
+        application/octet-stream task;
+    }
+
+    gzip on;
+    gzip_types text/plain text/css application/javascript application/json application/wasm;
+    gzip_min_length 1024;
+
+    # 静态资源长效缓存（模型、照片、编译 JS/CSS）
+    location ~* \.(js|css|jpg|jpeg|png|wasm|task)$ {
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

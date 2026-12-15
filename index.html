@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MERRY CHRISTMAS · 手势交互金色粒子圣诞树</title>
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body class="ui-immersive">
+  <!-- Fullscreen 3D WebGL Canvas Container -->
+  <div id="canvas-container" aria-label="3D Golden Christmas Tree Interactive Stage"></div>
+
+  <!-- Soft Atmospheric Vignette -->
+  <div class="ambient-vignette" aria-hidden="true"></div>
+
+  <!-- Pure Minimal Hero Title (Always clean, zero noisy subtitle clutter) -->
+  <header class="hero-header">
+    <h1 class="hero-title" id="hero-title">MERRY CHRISTMAS</h1>
+    <div class="hero-divider" aria-hidden="true">
+      <span class="divider-line"></span>
+      <span class="divider-star">✦</span>
+      <span class="divider-line"></span>
+    </div>
+  </header>
+
+  <!-- Whisper-Light Screen-Edge Luminous Photo Navigation Guides (Only in OK Photo mode, zero text stack!) -->
+  <button class="edge-photo-guide left" id="btn-prev-photo" aria-label="上一张照片" title="上一张 (← / 左挥手)">
+    <span class="edge-glow" aria-hidden="true"></span>
+    <span class="edge-chevron" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+    </span>
+  </button>
+  <button class="edge-photo-guide right" id="btn-next-photo" aria-label="下一张照片" title="下一张 (→ / 右挥手 / 轻捏)">
+    <span class="edge-glow" aria-hidden="true"></span>
+    <span class="edge-chevron" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"></polyline>
+      </svg>
+    </span>
+  </button>
+
+  <!-- Minimal Photo Dots Indicator (Caption is etched directly onto the Polaroid print!) -->
+  <div class="photo-dots-stage" id="photo-controls" aria-hidden="true">
+    <div class="photo-dots" id="photo-dots" role="tablist" aria-label="照片快速切换"></div>
+    <div class="hand-track-bar hidden" id="hand-track-bar" aria-hidden="true">
+      <span class="hand-track-zone left"></span>
+      <span class="hand-track-dot" id="hand-track-dot"></span>
+      <span class="hand-track-zone right"></span>
+    </div>
+  </div>
+
+  <!-- Tactile Gesture Confirmation Halo Ring (Only appears while holding/confirming a gesture!) -->
+  <div class="gesture-confirm-ring" id="gesture-confirm-ring" aria-hidden="true">
+    <svg viewBox="0 0 64 64" class="confirm-svg">
+      <circle class="confirm-track" cx="32" cy="32" r="26"></circle>
+      <circle class="confirm-fill" id="confirm-arc" cx="32" cy="32" r="26"></circle>
+    </svg>
+    <span class="confirm-icon" id="confirm-icon">✊</span>
+  </div>
+
+  <!-- Minimal Corner Entry (Quietly anchored at bottom-right even in pure immersive mode) -->
+  <div class="corner-entry" id="corner-entry" aria-label="极简快捷入口">
+    <button class="corner-btn" id="btn-corner-music" title="圣诞八音盒旋律与微光音效 (M)" aria-label="切换音乐">
+      <svg id="corner-sound-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"></path>
+        <circle cx="6" cy="18" r="3"></circle>
+        <circle cx="18" cy="16" r="3"></circle>
+        <line x1="2" y1="2" x2="22" y2="22"></line>
+      </svg>
+      <svg id="corner-sound-on" class="hidden" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"></path>
+        <circle cx="6" cy="18" r="3"></circle>
+        <circle cx="18" cy="16" r="3"></circle>
+      </svg>
+    </button>
+    <button class="corner-btn" id="btn-corner-camera" title="开启摄像头实时手势联动" aria-label="开启手势">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 7l-7 5 7 5V7z"></path>
+        <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+      </svg>
+    </button>
+    <button class="corner-btn" id="btn-corner-dock" title="展开控制栏" aria-label="展开控制栏">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="4" y1="8" x2="20" y2="8"></line>
+        <line x1="4" y1="16" x2="20" y2="16"></line>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Collapsible Minimal Gesture Guide Card -->
+  <aside class="gesture-guide hidden" id="gesture-guide" aria-label="7种手势交互指南">
+    <div class="guide-header">
+      <span>✦ 7 种手势交互指南</span>
+      <button class="pip-close" id="btn-close-guide" aria-label="关闭手势指南">×</button>
+    </div>
+    <ul class="guide-list">
+      <li><span>✊ 握拳 <kbd>1</kbd></span><em>粒子流光汇聚重组金色圣诞树</em></li>
+      <li><span>🖐 张开 <kbd>2</kbd></span><em>圣诞树炸裂绽放 11 张拍立得记忆</em></li>
+      <li><span>👌 OK手势 <kbd>3</kbd></span><em>进入特写照片画廊（已防误退出）</em></li>
+      <li><span>✌️ 比耶 <kbd>4</kbd></span><em>六角晶雪 · 金色流星雨与暖金极光</em></li>
+      <li><span>☝️ 食指 <kbd>5</kbd></span><em>圣诞流金烟花 + 指尖仙女棒</em></li>
+      <li><span>🫶 / 🤏 / 🤟 比心 <kbd>6</kbd></span><em>双手/单手比心汇聚 3D 晶雕爱心</em></li>
+      <li><span>👍 点赞 <kbd>7</kbd></span><em>卡西尼缝鎏金星环与星盘奇境</em></li>
+    </ul>
+    <p class="guide-tip">照片模式下支持 <strong>👋 轻挥 / 👌 轻捏 / 👈👉 指向 / 移至边缘</strong> 翻页，<strong>✊ 握拳</strong> 退出回归圣诞树。</p>
+  </aside>
+
+  <!-- Auto-Hiding Bottom Floating Glassmorphic Dock (Fades softly after 3s idle) -->
+  <nav class="control-dock" id="control-dock" aria-label="手势与交互控制">
+    <div class="gesture-pills" role="group" aria-label="手势状态切换">
+      <button class="gesture-btn active" data-state="tree" id="btn-state-tree" title="快捷键 1：✊ 握拳重组圣诞树">
+        <span class="gesture-icon" aria-hidden="true">✊</span>
+        <span class="gesture-label">圣诞树</span>
+      </button>
+      <button class="gesture-btn" data-state="explode" id="btn-state-explode" title="快捷键 2：🖐 张开手掌炸裂拍立得星海">
+        <span class="gesture-icon" aria-hidden="true">🖐</span>
+        <span class="gesture-label">炸裂</span>
+      </button>
+      <button class="gesture-btn" data-state="photos" id="btn-state-photos" title="快捷键 3：👌 OK手势特写照片">
+        <span class="gesture-icon" aria-hidden="true">👌</span>
+        <span class="gesture-label">照片</span>
+      </button>
+      <button class="gesture-btn" data-state="snowfall" id="btn-state-snowfall" title="快捷键 4：✌️ 比耶召唤飞雪流星极光">
+        <span class="gesture-icon" aria-hidden="true">✌️</span>
+        <span class="gesture-label">飞雪流星</span>
+      </button>
+      <button class="gesture-btn" data-state="fireworks" id="btn-state-fireworks" title="快捷键 5：☝️ 食指绽放圣诞烟花">
+        <span class="gesture-icon" aria-hidden="true">☝️</span>
+        <span class="gesture-label">烟花</span>
+      </button>
+      <button class="gesture-btn" data-state="heart" id="btn-state-heart" title="快捷键 6：🫶 双手/单手比心 3D 爱心">
+        <span class="gesture-icon" aria-hidden="true">🫶</span>
+        <span class="gesture-label">爱心</span>
+      </button>
+      <button class="gesture-btn" data-state="galaxy" id="btn-state-galaxy" title="快捷键 7：👍 点赞幻化鎏金星环">
+        <span class="gesture-icon" aria-hidden="true">👍</span>
+        <span class="gesture-label">星环</span>
+      </button>
+    </div>
+
+    <span class="dock-separator" aria-hidden="true"></span>
+
+    <div class="action-pills">
+      <button class="action-btn" id="btn-auto-loop" title="快捷键 Space：自动循环演示全部特效">
+        <span class="action-dot" aria-hidden="true"></span>
+        <span>循环演示</span>
+      </button>
+
+      <button class="action-btn primary-accent" id="btn-camera" title="开启摄像头进行实时手部识别联动">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M23 7l-7 5 7 5V7z"></path>
+          <rect x="1" y="5" width="15" height="14" rx="2" ry="2"></rect>
+        </svg>
+        <span id="camera-btn-label">开启手势</span>
+      </button>
+
+      <label class="action-btn" for="photo-upload-input" title="上传自定义照片制作拍立得卡片">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+          <circle cx="8.5" cy="8.5" r="1.5"></circle>
+          <polyline points="21 15 16 10 5 21"></polyline>
+        </svg>
+        <span>换照片</span>
+      </label>
+      <input type="file" id="photo-upload-input" accept="image/*" multiple hidden />
+
+      <button class="icon-btn" id="btn-guide" title="手势指南 (H)" aria-label="手势指南">?</button>
+
+      <button class="icon-btn" id="btn-sound" title="圣诞八音盒旋律与音效 (M)" aria-label="切换音乐">
+        <svg id="icon-sound-off" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+        <svg id="icon-sound-on" class="hidden" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+      </button>
+
+      <button class="icon-btn" id="btn-fullscreen" title="全屏沉浸演示 (F)" aria-label="切换全屏">
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 3 21 3 21 9"></polyline>
+          <polyline points="9 21 3 21 3 15"></polyline>
+          <line x1="21" y1="3" x2="14" y2="10"></line>
+          <line x1="3" y1="21" x2="10" y2="14"></line>
+        </svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Compact Minimal Real-Time Hand Tracking PIP (bottom-right above corner entry) -->
+  <aside class="camera-pip hidden" id="camera-pip" aria-label="实时手部识别画面">
+    <div class="pip-header">
+      <div class="pip-live">
+        <span class="live-dot" id="pip-live-dot"></span>
+        <span id="pip-gesture-text">等待手部入镜</span>
+      </div>
+      <button class="pip-close" id="btn-close-camera" title="关闭摄像头" aria-label="关闭摄像头">×</button>
+    </div>
+    <div class="pip-stage">
+      <video id="webcam-video" playsinline autoplay muted></video>
+      <canvas id="hand-overlay-canvas"></canvas>
+      <div class="pip-loading hidden" id="pip-loading">
+        <span class="spinner"></span>
+        <span id="pip-loading-text">初始化手势引擎...</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Subtle Floating Transient Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,23 @@
+# Dependencies & build output
+node_modules/
+dist/
+
+# Personal memory photos (excluded from public Git repo for privacy)
+public/photos/*.jpg
+public/photos/*.jpeg
+public/photos/*.png
+public/photos/*.webp
+public/photos/*.gif
+public/photos/*.heic
+public/photos/*.JPG
+public/photos/*.JPEG
+public/photos/*.PNG
+
+# macOS / OS & IDE artifacts
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+.vscode/
+.idea/
