@@ -2129,8 +2129,10 @@ export class ChristmasTreeScene {
     this.handActive = detected;
     if (detected) {
       this.handNDC.set(nx, ny);
-      this.targetYaw = nx * 1.15;
-      this.targetPitch = THREE.MathUtils.clamp(-ny * 0.42 + 0.04, -0.35, 0.42);
+      const yawGain = this.state === 'photos' ? 0.24 : this.state === 'explode' ? 0.48 : 0.62;
+      const pitchGain = this.state === 'photos' ? 0.14 : 0.24;
+      this.targetYaw = THREE.MathUtils.clamp(nx * yawGain, -0.85, 0.85);
+      this.targetPitch = THREE.MathUtils.clamp(-ny * pitchGain + 0.04, -0.26, 0.30);
       if (this.state === 'fireworks' || gesture === 'point') {
         this.emitWandSpark(this.smoothHandWorld.x, this.smoothHandWorld.y, this.smoothHandWorld.z);
       }

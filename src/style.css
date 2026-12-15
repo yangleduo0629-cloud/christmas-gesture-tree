@@ -820,6 +820,55 @@ body.ui-immersive .control-dock {
   color: #f4cfa0;
 }
 
+.pip-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px 7px;
+  border-top: 1px solid rgba(255, 196, 112, 0.14);
+  background: rgba(12, 7, 4, 0.42);
+}
+
+.pip-footer-label {
+  font-size: 0.67rem;
+  letter-spacing: 0.06em;
+  color: rgba(240, 206, 158, 0.68);
+  white-space: nowrap;
+}
+
+.pip-sens-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sens-pill {
+  appearance: none;
+  border: 1px solid rgba(255, 196, 114, 0.18);
+  background: rgba(255, 196, 114, 0.06);
+  color: rgba(255, 228, 188, 0.72);
+  font-family: inherit;
+  font-size: 0.66rem;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.sens-pill:hover {
+  border-color: rgba(255, 186, 88, 0.42);
+  color: #fff3da;
+}
+
+.sens-pill.active {
+  border-color: rgba(255, 162, 54, 0.72);
+  background: rgba(255, 146, 38, 0.26);
+  color: #fff6df;
+  box-shadow: 0 0 10px rgba(255, 138, 30, 0.26);
+}
+
 .spinner {
   width: 20px;
   height: 20px;

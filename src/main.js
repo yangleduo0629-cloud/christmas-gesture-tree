@@ -1,5 +1,5 @@
 import { ChristmasTreeScene } from './scene.js';
-import { HandGestureTracker } from './handTracker.js';
+import { HandGestureTracker, SENSITIVITY_PRESETS } from './handTracker.js';
 import { HolidayAudio } from './audio.js';
 
 const GESTURE_TO_STATE = {
@@ -25,7 +25,7 @@ const GESTURE_ICONS = {
 const STATE_TOASTS = {
   tree: '✊ 粒子流光凝聚金色圣诞树',
   explode: '🖐 圣诞树绽放 11 张拍立得记忆',
-  photos: '👌 拍立得画廊 · 挥手/轻捏翻页 · ✊ 返回',
+  photos: '👌 拍立得画廊 · 👋 竖掌左右扒拉切图 · ✊ 握拳返回',
   snowfall: '✌️ 六角晶雪 · 暖金极光与流星雨',
   fireworks: '☝️ 圣诞流金烟花 · 指尖仙女棒',
   heart: '🫶 3D 曲面晶雕心跳爱心',
@@ -77,6 +77,7 @@ const pipLoading = document.getElementById('pip-loading');
 const pipLoadingText = document.getElementById('pip-loading-text');
 const pipLiveDot = document.getElementById('pip-live-dot');
 const pipGestureText = document.getElementById('pip-gesture-text');
+const sensPills = Array.from(document.querySelectorAll('.sens-pill'));
 const toastEl = document.getElementById('toast');
 
 let toastTimer = null;
@@ -255,10 +256,11 @@ function updateConfirmHalo({ gesture, progress, completed }) {
     return;
   }
 
-  if (progress > 0.16 && gesture !== 'none') {
+  if (progress > 0.24 && gesture !== 'none') {
     clearTimeout(confirmFadeTimer);
     confirmIconEl.textContent = GESTURE_ICONS[gesture] || '✦';
-    const offset = RING_CIRCUMFERENCE * (1 - Math.min(1, progress));
+    const visualProgress = Math.min(1, (progress - 0.24) / 0.76);
+    const offset = RING_CIRCUMFERENCE * (1 - visualProgress);
     confirmArcEl.style.strokeDashoffset = offset.toFixed(2);
     confirmRingEl.classList.remove('completed');
     confirmRingEl.classList.add('active');
@@ -326,10 +328,20 @@ function stopAutoLoopSilently() {
 
 // ==================== Real-Time Webcam Hand Tracker ====================
 let cameraActive = false;
+const SENS_STORAGE_KEY = 'christmas-tree-gesture-sensitivity';
+const savedSensitivity = (() => {
+  try {
+    const v = localStorage.getItem(SENS_STORAGE_KEY);
+    return v && SENSITIVITY_PRESETS[v] ? v : 'steady';
+  } catch {
+    return 'steady';
+  }
+})();
 
 handTracker = new HandGestureTracker({
   videoEl: webcamVideo,
   canvasEl: handOverlayCanvas,
+  sensitivity: savedSensitivity,
   onStatus: ({ loading, detected, text }) => {
     pipLoading.classList.toggle('hidden', !loading);
     if (loading && text) pipLoadingText.textContent = text;
@@ -451,6 +463,35 @@ btnCamera.addEventListener('click', toggleCamera);
 btnCornerCamera.addEventListener('click', toggleCamera);
 btnCloseCamera.addEventListener('click', () => {
   if (cameraActive) toggleCamera();
+});
+
+function applySensitivityUI(level, notify = false) {
+  const preset = SENSITIVITY_PRESETS[level] || SENSITIVITY_PRESETS.steady;
+  handTracker.setSensitivity(preset.id);
+  sensPills.forEach((pill) => {
+    pill.classList.toggle('active', pill.dataset.sens === preset.id);
+  });
+  try {
+    localStorage.setItem(SENS_STORAGE_KEY, preset.id);
+  } catch {
+    // ignore storage quota / private mode
+  }
+  if (notify) {
+    const desc =
+      preset.id === 'calm'
+        ? '极稳模式（长停稳约 0.7s 触发，最大防误触）'
+        : preset.id === 'balanced'
+          ? '标准模式（停稳约 0.34s 触发，响应稍快）'
+          : '稳重模式（停稳约 0.5s 触发，平稳防误触）';
+    showToast(`手势手感已切换：${desc}`, 2400);
+  }
+}
+
+applySensitivityUI(savedSensitivity, false);
+sensPills.forEach((pill) => {
+  pill.addEventListener('click', () => {
+    applySensitivityUI(pill.dataset.sens, true);
+  });
 });
 
 btnSound.addEventListener('click', toggleAudio);

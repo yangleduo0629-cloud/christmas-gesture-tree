@@ -24,7 +24,7 @@
   </header>
 
   <!-- Whisper-Light Screen-Edge Luminous Photo Navigation Guides (Only in OK Photo mode, zero text stack!) -->
-  <button class="edge-photo-guide left" id="btn-prev-photo" aria-label="上一张照片" title="上一张 (← / 左挥手)">
+  <button class="edge-photo-guide left" id="btn-prev-photo" aria-label="上一张照片" title="上一张 (← / 竖掌往右扒拉)">
     <span class="edge-glow" aria-hidden="true"></span>
     <span class="edge-chevron" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -32,7 +32,7 @@
       </svg>
     </span>
   </button>
-  <button class="edge-photo-guide right" id="btn-next-photo" aria-label="下一张照片" title="下一张 (→ / 右挥手 / 轻捏)">
+  <button class="edge-photo-guide right" id="btn-next-photo" aria-label="下一张照片" title="下一张 (→ / 竖掌往左扒拉)">
     <span class="edge-glow" aria-hidden="true"></span>
     <span class="edge-chevron" aria-hidden="true">
       <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -104,7 +104,7 @@
       <li><span>🫶 / 🤏 / 🤟 比心 <kbd>6</kbd></span><em>双手/单手比心汇聚 3D 晶雕爱心</em></li>
       <li><span>👍 点赞 <kbd>7</kbd></span><em>卡西尼缝鎏金星环与星盘奇境</em></li>
     </ul>
-    <p class="guide-tip">照片模式下支持 <strong>👋 轻挥 / 👌 轻捏 / 👈👉 指向 / 移至边缘</strong> 翻页，<strong>✊ 握拳</strong> 退出回归圣诞树。</p>
+    <p class="guide-tip">照片模式下支持 <strong>👋 竖掌左右扒拉</strong> 切图（往左扒拉看下一张，往右扒拉看上一张），<strong>✊ 握拳</strong> 停稳退出回归圣诞树。</p>
   </aside>
 
   <!-- Auto-Hiding Bottom Floating Glassmorphic Dock (Fades softly after 3s idle) -->
@@ -207,6 +207,14 @@
       <div class="pip-loading hidden" id="pip-loading">
         <span class="spinner"></span>
         <span id="pip-loading-text">初始化手势引擎...</span>
+      </div>
+    </div>
+    <div class="pip-footer" role="group" aria-label="手势灵敏度调节">
+      <span class="pip-footer-label">手感</span>
+      <div class="pip-sens-pills">
+        <button type="button" class="sens-pill" data-sens="calm" title="最防误触：需停稳约 0.7 秒触发，冷却 1.4 秒">极稳</button>
+        <button type="button" class="sens-pill active" data-sens="steady" title="推荐默认：停稳约 0.5 秒触发，有效防过渡误触">稳重</button>
+        <button type="button" class="sens-pill" data-sens="balanced" title="响应稍快：停稳约 0.34 秒触发">标准</button>
       </div>
     </div>
   </aside>
